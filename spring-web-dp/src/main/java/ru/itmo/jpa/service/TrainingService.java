@@ -18,4 +18,3 @@ public class TrainingService {
     public TrainingSession save(TrainingSession s) { return repo.save(s); }
     public void deleteById(Long id) { repo.deleteById(id); }
 }
-

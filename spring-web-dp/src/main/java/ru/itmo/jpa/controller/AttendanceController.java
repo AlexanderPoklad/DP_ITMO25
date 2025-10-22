@@ -54,4 +54,3 @@ public class AttendanceController {
         return ResponseEntity.noContent().build();
     }
 }
-

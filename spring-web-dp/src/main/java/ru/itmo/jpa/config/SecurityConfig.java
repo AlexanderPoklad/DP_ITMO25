@@ -46,9 +46,6 @@ public class SecurityConfig {
                                 "/swagger-resources/**",
                                 "/webjars/**"
                         ).permitAll()
-
-                        .requestMatchers("/h2-console/**").permitAll()
-
                         .anyRequest().authenticated()
                 )
 

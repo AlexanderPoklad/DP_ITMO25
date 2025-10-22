@@ -27,4 +27,3 @@ public abstract class Staff extends Person {
 
     private BigDecimal salary;
 }
-

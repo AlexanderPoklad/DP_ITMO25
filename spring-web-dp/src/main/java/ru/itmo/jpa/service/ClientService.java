@@ -19,4 +19,3 @@ public class ClientService {
     public void deleteById(Long id) { repo.deleteById(id); }
     public List<Client> findByLastName(String lastName) { return repo.findByLastNameContainingIgnoreCase(lastName); }
 }
-

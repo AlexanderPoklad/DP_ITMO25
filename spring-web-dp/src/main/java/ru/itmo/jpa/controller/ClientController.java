@@ -38,7 +38,6 @@ public class ClientController {
         return ResponseEntity.created(URI.create("/api/clients/" + saved.getId())).body(saved);
     }
 
-
     @PutMapping("/{id}")
     public ResponseEntity<Client> update(@PathVariable Long id, @RequestBody Client client) {
         return svc.findById(id).map(existing -> {
@@ -54,4 +53,3 @@ public class ClientController {
         return ResponseEntity.noContent().build();
     }
 }
-

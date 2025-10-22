@@ -19,4 +19,3 @@ public class AttendanceService {
     public void deleteById(Long id) { repo.deleteById(id); }
     public List<Attendance> findByClient(Long clientId) { return repo.findByClient_Id(clientId); }
 }
-

@@ -10,4 +10,3 @@ import java.util.List;
 public interface TrainingSessionRepository extends JpaRepository<TrainingSession, Long> {
     List<TrainingSession> findByInstructor_Id(Long instructorId);
 }
-

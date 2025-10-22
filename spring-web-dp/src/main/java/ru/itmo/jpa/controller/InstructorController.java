@@ -51,4 +51,3 @@ public class InstructorController {
         return ResponseEntity.noContent().build();
     }
 }
-

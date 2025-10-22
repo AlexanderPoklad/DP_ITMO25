@@ -48,4 +48,3 @@ public class User {
         return List.of(role.name());
     }
 }
-
