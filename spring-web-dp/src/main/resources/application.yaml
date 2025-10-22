@@ -1,0 +1,26 @@
+spring:
+ #server.port: 8080
+  main:
+    banner-mode: off
+  application:
+    name: spring-database
+  datasource:
+    url: jdbc:postgresql://localhost:5432/postgres
+    username: postgres
+    password: root
+  jpa:
+    show-sql: true
+    generate-ddl: false
+    hibernate:
+      ddl-auto: validate
+  liquibase:
+    enabled: false
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  packages-to-scan: ru.itmo.jpa.controller
+
+app:
+  jwt:
+    secret: replace_this_with_a_long_random_secret_key_of_your_choice
+    expiration-ms: 3600000 # 1 hour

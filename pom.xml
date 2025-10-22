@@ -14,6 +14,8 @@
 		<module>spring-jpa</module>
 		<module>spring-web</module>
 		<module>spring-test</module>
+		<module>spring-web-dp</module>
+
 	</modules>
 
 </project>
