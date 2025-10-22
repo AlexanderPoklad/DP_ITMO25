@@ -9,11 +9,7 @@
 	<description>Project for ITMO 09.2025</description>
 	<packaging>pom</packaging>
 	<modules>
-		<module>spring-core</module>
-        <module>spring-database</module>
-		<module>spring-jpa</module>
-		<module>spring-web</module>
-		<module>spring-test</module>
+
 		<module>spring-web-dp</module>
 
 	</modules>
