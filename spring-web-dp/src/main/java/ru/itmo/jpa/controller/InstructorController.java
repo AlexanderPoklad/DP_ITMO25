@@ -1,53 +1,55 @@
 package ru.itmo.jpa.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import ru.itmo.jpa.dto.InstructorDto;
 import ru.itmo.jpa.model.Instructor;
+import ru.itmo.jpa.service.InstructorService;
 
-import java.net.URI;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/instructors")
+@RequiredArgsConstructor
 public class InstructorController {
 
-    private final ru.itmo.jpa.service.InstructorService svc;
+    private final InstructorService instructorService;
 
-    public InstructorController(ru.itmo.jpa.service.InstructorService svc) { this.svc = svc; }
-
+    @Operation(summary = "все инструкторы")
     @GetMapping
-    public List<ru.itmo.jpa.model.Instructor> all() { return svc.findAll(); }
+    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
+    public List<InstructorDto> getAll() {
+        return instructorService.getAll();
+    }
 
+    @Operation(summary = "инструктор по id")
     @GetMapping("/{id}")
-    public ResponseEntity<ru.itmo.jpa.model.Instructor> get(@PathVariable Long id) {
-        return svc.findById(id).map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
+    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
+    public InstructorDto getById(@PathVariable Long id) {
+        return instructorService.getById(id);
     }
 
+    @Operation(summary = "Создать нового инструктора")
     @PostMapping
-    public ResponseEntity<ru.itmo.jpa.model.Instructor> create(@RequestBody ru.itmo.jpa.model.Instructor i) {
-        Instructor saved = svc.save(i);
-        return ResponseEntity.created(URI.create("/api/instructors/" + saved.getId())).body(saved);
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<InstructorDto> create(@RequestBody Instructor instructor) {
+        return ResponseEntity.ok(instructorService.create(instructor));
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<ru.itmo.jpa.model.Instructor> update(@PathVariable Long id, @RequestBody ru.itmo.jpa.model.Instructor i) {
-        return svc.findById(id).map(existing -> {
-            i.setId(existing.getId());
-            Instructor updated = svc.save(i);
-            return ResponseEntity.ok(updated);
-        }).orElse(ResponseEntity.notFound().build());
-    }
-
+    @Operation(summary = "Удалить инструктора по ID")
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        svc.deleteById(id);
+        instructorService.delete(id);
         return ResponseEntity.noContent().build();
     }
 }

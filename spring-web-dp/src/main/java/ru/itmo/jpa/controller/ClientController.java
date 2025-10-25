@@ -1,55 +1,55 @@
 package ru.itmo.jpa.controller;
 
-import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.Operation;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import ru.itmo.jpa.dto.ClientDto;
 import ru.itmo.jpa.model.Client;
 import ru.itmo.jpa.service.ClientService;
 
-import java.net.URI;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/clients")
+@RequiredArgsConstructor
 public class ClientController {
 
-    private final ClientService svc;
+    private final ClientService clientService;
 
-    public ClientController(ClientService svc) { this.svc = svc; }
-
+    @Operation(summary = "список всех клиентов")
     @GetMapping
-    public List<Client> all() { return svc.findAll(); }
+    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
+    public List<ClientDto> getAll() {
+        return clientService.getAll();
+    }
 
+    @Operation(summary = "клиент по номеру id")
     @GetMapping("/{id}")
-    public ResponseEntity<Client> get(@PathVariable Long id) {
-        return svc.findById(id).map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
+    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
+    public ClientDto getById(@PathVariable Long id) {
+        return clientService.getById(id);
     }
 
+    @Operation(summary = "создание нового клиента")
     @PostMapping
-    public ResponseEntity<Client> create(@RequestBody @Valid Client client) {
-        Client saved = svc.save(client);
-        return ResponseEntity.created(URI.create("/api/clients/" + saved.getId())).body(saved);
+    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
+    public ResponseEntity<ClientDto> create(@RequestBody Client client) {
+        return ResponseEntity.ok(clientService.create(client));
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<Client> update(@PathVariable Long id, @RequestBody Client client) {
-        return svc.findById(id).map(existing -> {
-            client.setId(existing.getId());
-            Client updated = svc.save(client);
-            return ResponseEntity.ok(updated);
-        }).orElse(ResponseEntity.notFound().build());
-    }
-
+    @Operation(summary = "удаляет клиента по id")
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        svc.deleteById(id);
+        clientService.delete(id);
         return ResponseEntity.noContent().build();
     }
 }

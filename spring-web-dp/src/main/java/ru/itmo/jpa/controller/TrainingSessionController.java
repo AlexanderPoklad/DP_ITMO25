@@ -1,54 +1,55 @@
 package ru.itmo.jpa.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import ru.itmo.jpa.dto.TrainingSessionDto;
 import ru.itmo.jpa.model.TrainingSession;
-import ru.itmo.jpa.service.TrainingService;
+import ru.itmo.jpa.service.TrainingSessionService;
 
-import java.net.URI;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/sessions")
+@RequiredArgsConstructor
 public class TrainingSessionController {
 
-    private final TrainingService svc;
+    private final TrainingSessionService trainingSessionService;
 
-    public TrainingSessionController(TrainingService svc) { this.svc = svc; }
-
+    @Operation(summary = "все тренировки")
     @GetMapping
-    public List<TrainingSession> all() { return svc.findAll(); }
+    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
+    public List<TrainingSessionDto> getAll() {
+        return trainingSessionService.getAll();
+    }
 
+    @Operation(summary = "тренировка по номеру id")
     @GetMapping("/{id}")
-    public ResponseEntity<TrainingSession> get(@PathVariable Long id) {
-        return svc.findById(id).map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
+    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
+    public TrainingSessionDto getById(@PathVariable Long id) {
+        return trainingSessionService.getById(id);
     }
 
+    @Operation(summary = "Создать новую тренировку")
     @PostMapping
-    public ResponseEntity<TrainingSession> create(@RequestBody TrainingSession s) {
-        TrainingSession saved = svc.save(s);
-        return ResponseEntity.created(URI.create("/api/sessions/" + saved.getId())).body(saved);
+    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
+    public ResponseEntity<TrainingSessionDto> create(@RequestBody TrainingSession session) {
+        return ResponseEntity.ok(trainingSessionService.create(session));
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<TrainingSession> update(@PathVariable Long id, @RequestBody TrainingSession s) {
-        return svc.findById(id).map(existing -> {
-            s.setId(existing.getId());
-            TrainingSession updated = svc.save(s);
-            return ResponseEntity.ok(updated);
-        }).orElse(ResponseEntity.notFound().build());
-    }
-
+    @Operation(summary = "Удалить тренировку по ID")
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        svc.deleteById(id);
+        trainingSessionService.delete(id);
         return ResponseEntity.noContent().build();
     }
 }

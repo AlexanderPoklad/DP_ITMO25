@@ -9,12 +9,15 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import lombok.AllArgsConstructor;
+import jakarta.persistence.Column;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.AllArgsConstructor;
+import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
+import ru.itmo.jpa.model.enums.AttendanceStatus;
 
 @Entity
 @Table(name = "attendances")
@@ -37,10 +40,13 @@ public class Attendance {
     private TrainingSession session;
 
     @Enumerated(EnumType.STRING)
-    private Status status;
+    @Column(nullable = false)
+    private AttendanceStatus status = AttendanceStatus.REGISTERED;
 
+    @CreationTimestamp
+    @Column(updatable = false)
     private LocalDateTime registeredAt;
-    private LocalDateTime checkedAt;
 
-    public enum Status { REGISTERED, PRESENT, ABSENT, CANCELLED }
+    @Column
+    private LocalDateTime checkedAt;
 }

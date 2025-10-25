@@ -11,14 +11,15 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import lombok.AllArgsConstructor;
+import jakarta.persistence.Column;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
+import lombok.AllArgsConstructor;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import ru.itmo.jpa.model.enums.SessionStatus;
 
 @Entity
 @Table(name = "training_sessions")
@@ -32,13 +33,23 @@ public class TrainingSession {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false)
     private String title;
+
+    @Column(columnDefinition = "text")
     private String description;
+
+    @Column(nullable = false)
     private LocalDateTime startDateTime;
+
+    @Column(nullable = false)
     private int durationMinutes;
+
+    @Column(nullable = false)
     private int capacity;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private SessionStatus status = SessionStatus.SCHEDULED;
 
     @ManyToOne
@@ -47,6 +58,4 @@ public class TrainingSession {
 
     @OneToMany(mappedBy = "session", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Attendance> attendees = new ArrayList<>();
-
-    public enum SessionStatus { SCHEDULED, ONGOING, COMPLETED, CANCELLED }
 }
