@@ -3,15 +3,15 @@ package ru.itmo.jpa.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import ru.itmo.jpa.dto.AuthRequest;
 import ru.itmo.jpa.dto.AuthResponse;
-import ru.itmo.jpa.model.Role;
+import ru.itmo.jpa.exception.ResourceNotFoundException;
 import ru.itmo.jpa.model.User;
-import ru.itmo.jpa.repository.UserRepository;
+import ru.itmo.jpa.model.enums.Role;
 import ru.itmo.jpa.security.JwtUtil;
+import ru.itmo.jpa.repository.UserRepository;
 
 import java.util.Set;
 
@@ -30,7 +30,7 @@ public class AuthService {
         );
 
         User user = userRepository.findByUsername(request.getUsername())
-                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
         String token = jwtUtil.generateToken(
                 user.getUsername(),
@@ -41,8 +41,8 @@ public class AuthService {
     }
 
     public User register(String username, String password, Role role) {
-        if (userRepository.findByUsername(username).isPresent()) {
-            throw new RuntimeException("Username already taken");
+        if (userRepository.existsByUsername(username)) {
+            throw new ResourceNotFoundException("Username already taken");
         }
 
         User user = User.builder()

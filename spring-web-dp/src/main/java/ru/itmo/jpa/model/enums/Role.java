@@ -1,4 +1,4 @@
-package ru.itmo.jpa.model;
+package ru.itmo.jpa.model.enums;
 
 public enum Role {
     ADMIN,
